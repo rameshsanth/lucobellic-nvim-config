@@ -11,17 +11,6 @@ return {
   opts = {
     right = {
       {
-        name = 'codecompanion',
-        picker = { icon = '', key = 'a' },
-        views = {
-          {
-            name = 'codecompanion',
-            filter = ft_and('codecompanion', not_floating),
-            open = 'CodeCompanionChat toggle',
-          },
-        },
-      },
-      {
         name = 'opencode',
         picker = { icon = '', key = 'o' },
         views = {
@@ -29,39 +18,6 @@ return {
             name = 'opencode',
             filter = ft_and('opencode', not_floating),
             open = 'OpenCodeToggle',
-          },
-        },
-      },
-      {
-        name = 'cursor',
-        picker = { icon = '', key = 'c' },
-        views = {
-          {
-            name = 'cursor-agent',
-            filter = ft_and('cursor-agent', not_floating),
-            open = 'CursorToggle',
-          },
-        },
-      },
-      {
-        name = 'codex',
-        picker = { icon = '', key = 'x' },
-        views = {
-          {
-            name = 'codex',
-            filter = ft_and('codex', not_floating),
-            open = 'CodexToggle',
-          },
-        },
-      },
-      {
-        name = 'claude',
-        picker = { icon = '', key = 'u' },
-        views = {
-          {
-            name = 'claude',
-            filter = ft_and('claude', not_floating),
-            open = 'ClaudeToggle',
           },
         },
       },

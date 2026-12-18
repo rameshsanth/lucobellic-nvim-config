@@ -1,3 +1,9 @@
+local function refresh_ribbon()
+  if vim.g.diff_ribbon then
+    require('diff-ribbon').refresh()
+  end
+end
+
 return {
   {
     'folke/which-key.nvim',
@@ -22,6 +28,7 @@ return {
     dependencies = {
       'nvim-lua/plenary.nvim',
       'nvim-neotest/nvim-nio',
+      'diff-ribbon',
     },
     keys = {
       {
@@ -96,6 +103,11 @@ return {
       },
     },
     opts = function(_, opts)
+      local actions = require('diffview.actions')
+      local at_first_change = require('plugins.git.diffview.util').at_first_change
+      local select_next = at_first_change(actions.select_next_entry)
+      local select_prev = at_first_change(actions.select_prev_entry)
+
       ---@type DiffviewConfig.user
       local new_opts = {
         enhanced_diff_hl = true,
@@ -117,6 +129,13 @@ return {
             merge_tool = { 'diff1_plain', 'diff3_horizontal', 'diff3_mixed', 'diff3_vertical', 'diff4_mixed' },
           },
         },
+        hooks = {
+          view_enter = refresh_ribbon,
+          view_leave = refresh_ribbon,
+          view_closed = refresh_ribbon,
+          view_post_layout = refresh_ribbon,
+          diff_buf_win_enter = refresh_ribbon,
+        },
         default_args = {
           DiffviewOpen = {
             '--imply-local',
@@ -126,6 +145,8 @@ return {
         keymaps = {
           file_history_panel = {
             { 'n', '<leader>b', false },
+            { 'n', '<tab>', select_next, { desc = 'Open the next file at its first change' } },
+            { 'n', '<s-tab>', select_prev, { desc = 'Open the previous file at its first change' } },
             {
               'n',
               'g<C-x>',
@@ -184,6 +205,8 @@ return {
           },
           view = {
             { 'n', '<leader>b', false },
+            { 'n', '<tab>', select_next, { desc = 'Open the next file at its first change' } },
+            { 'n', '<s-tab>', select_prev, { desc = 'Open the previous file at its first change' } },
             {
               'n',
               'g<C-x>',
@@ -207,6 +230,8 @@ return {
           },
           file_panel = {
             { 'n', '<leader>b', false },
+            { 'n', '<tab>', select_next, { desc = 'Open the next file at its first change' } },
+            { 'n', '<s-tab>', select_prev, { desc = 'Open the previous file at its first change' } },
             {
               'n',
               'g<C-x>',
@@ -227,5 +252,30 @@ return {
 
       return vim.tbl_deep_extend('force', opts, new_opts)
     end,
+  },
+  {
+    dir = vim.fn.stdpath('config') .. '/local/diff-ribbon',
+    name = 'diff-ribbon',
+    lazy = true,
+    enabled = vim.g.diff_ribbon == true,
+    dependencies = 'dlyongemallo/diffview-plus.nvim',
+    keys = {
+      {
+        '<leader>uR',
+        function()
+          local is_enabled = require('diff-ribbon').toggle()
+          local text = (is_enabled and 'Enabled' or 'Disabled') .. ' diff ribbon'
+          local level = is_enabled and vim.log.levels.INFO or vim.log.levels.WARN
+          vim.notify(text, level, { title = 'Options' })
+        end,
+        desc = 'Toggle Diff Ribbon',
+      },
+    },
+    ---@type DiffRibbon.Options
+    opts = {
+      width = 4,
+      -- Kitty cell size in pixels, used in the container where the terminal cannot report it.
+      cell_size = { width = 9, height = 20 },
+    },
   },
 }

@@ -58,11 +58,27 @@ local lsp_progress = {
 }
 
 ---@type User.Statusline.Component
-local codecompanion = {
+local inline_prompt = {
   ---@param _ User.Statusline.Context
   ---@return string
-  provider = function(_) return (shared.requests > 0 and shared.frames[shared.frame] or '') .. '  ' end,
+  provider = function(_) return require('inline-prompt').status() end,
   hl = shared.secondary,
+}
+
+---@type User.Statusline.Component
+local gitlab_review = {
+  ---@param _ User.Statusline.Context
+  ---@return boolean
+  condition = function(_) return package.loaded['gitlab-review'] ~= nil end,
+  ---@param context User.Statusline.Context
+  ---@return string
+  provider = function(context)
+    local count = package.loaded['gitlab-review'].count(context.bufnr)
+    -- nf-oct-comment_discussion
+    return count and (' \u{f442} %d'):format(count) or ''
+  end,
+  hl = shared.secondary,
+  update = { { event = 'User', pattern = { 'GitlabReviewUpdated', 'LazyLoad' } } },
 }
 
 ---@type User.Statusline.Component
@@ -100,6 +116,6 @@ local clock = {
 }
 
 ---@type User.Statusline.Component[]
-local right = { tasks, lsp_progress, codecompanion, search_count, separator, clock }
+local right = { tasks, lsp_progress, inline_prompt, gitlab_review, search_count, separator, clock }
 
 return right
